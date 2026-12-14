@@ -9,3 +9,10 @@
 **订阅基线配置（Geo/DNS）**
 - 服务端 device.yaml 最早的 Geo/DNS 配置备份点（device.pre-geo.yaml / device.pre-dns.yaml）
 - 双 VPS 统一订阅的起始形态，尚未引入稳定性改造
+
+## iter-02 · v0.2.0 · 2026-12-14 23:35
+
+**接管东京双 VPS 项目**
+- 读取交接包并完成两台 VPS 只读核对：Evoxt 23.27.52.126 / Skyline 212.135.215.8，合计 $6.49/月
+- SSH 连通两机，Skyline 通过 Evoxt direct-tcpip 跳板访问；确认 6 节点与 nftables 配额链在线
+- 明确不重启/不重装/不清额度，先只读定位 Windows 侧卡顿与旧连接不迁移问题
