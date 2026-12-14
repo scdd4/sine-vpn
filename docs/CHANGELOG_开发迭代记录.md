@@ -16,3 +16,10 @@
 - 读取交接包并完成两台 VPS 只读核对：Evoxt 23.27.52.126 / Skyline 212.135.215.8，合计 $6.49/月
 - SSH 连通两机，Skyline 通过 Evoxt direct-tcpip 跳板访问；确认 6 节点与 nftables 配额链在线
 - 明确不重启/不重装/不清额度，先只读定位 Windows 侧卡顿与旧连接不迁移问题
+
+## iter-03 · v0.2.1 · 2026-12-15 00:10
+
+**Skyline 登录加固**
+- 将本机 evoxt_jp.pub 写入 Skyline /root/.ssh/authorized_keys 并验证公钥登录
+- 关闭 PasswordAuthentication，改为纯公钥认证；未重启机器、未断现有服务
+- 遗留：两机共用同一把无口令密钥，列为后续隔离 TODO
