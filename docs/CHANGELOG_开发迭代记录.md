@@ -53,3 +53,10 @@
 - 生产 Control 切至 Skyline-Hysteria2，profiles.yaml selected 同步持久化
 - device.yaml 中 Control 与 Auto 均将 Skyline-Hysteria2 置首位、Evoxt-Hysteria2 次位
 - 备份 device.pre-skyfirst-20261216-013737.yaml；出口 212.135.215.8 验证 3/3 探测正常
+
+## iter-08 · v0.5.2 · 2026-12-16 05:54
+
+**订阅配额合并为 2250GB**
+- Skyline 新增 sky-quota-json；Evoxt 新增 sky-quota-pull.sh + cron 每分钟拉取合并用量
+- wg-report 改为 total=450+1800=2250GB、used=双节点之和；server.py 上限 1e12→10e12
+- 解决用户切 Skyline 后 Clash 仍显示 450GB 的问题
