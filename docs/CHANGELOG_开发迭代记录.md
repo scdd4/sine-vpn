@@ -38,3 +38,11 @@
 - nft inet skylinecap 增加 UDP 24487 双向 quota 计数；部署 systemd-run --unit=skyhy（MemoryMax=128M）
 - device.yaml 新增 Skyline-Hysteria2（第 7 节点），备份 device.pre-skyhy-20261215-235955.yaml
 - 遗留：临时 unit 无重启策略、重启不自恢复，恢复脚本 /root/sky-hy2-setup.sh
+
+## iter-06 · v0.5.0 · 2026-12-16 01:02
+
+**双活 Tokyo-Balanced + 提额 2250GB + 重启自恢复**
+- 新增 load-balance 组 Tokyo-Balanced（consistent-hashing，Evoxt-Hy2 + Skyline-Hy2）
+- nft 配额提额：Evoxt 250→450GB、Skyline 250→1800GB，合计 2250GB，原子切换保留 used
+- 两台部署 vpn-boot-restore.service + 每分钟 vpn-quota-save + nft 模板，Skyline 冷重启验证通过
+- 备份 device.pre-balanced-20261216-010228.yaml
