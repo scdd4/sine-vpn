@@ -23,3 +23,10 @@
 - 将本机 evoxt_jp.pub 写入 Skyline /root/.ssh/authorized_keys 并验证公钥登录
 - 关闭 PasswordAuthentication，改为纯公钥认证；未重启机器、未断现有服务
 - 遗留：两机共用同一把无口令密钥，列为后续隔离 TODO
+
+## iter-04 · v0.3.0 · 2026-12-15 23:25
+
+**稳定性改造：url-test → fallback**
+- 隔离环境实测确认校园网出口至东京丢包，url-test 按小包延迟选到 AnyTLS/Skyline 导致断链
+- Tokyo-Quality-Auto 由 url-test 改为 fallback，Evoxt-Hysteria2 置首位，删除 tolerance
+- 备份 device.pre-stability-20261215-232527.yaml；隔离验证出口 23.27.52.126、1MB 3.84s
