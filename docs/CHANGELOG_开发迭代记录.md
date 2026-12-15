@@ -46,3 +46,10 @@
 - nft 配额提额：Evoxt 250→450GB、Skyline 250→1800GB，合计 2250GB，原子切换保留 used
 - 两台部署 vpn-boot-restore.service + 每分钟 vpn-quota-save + nft 模板，Skyline 冷重启验证通过
 - 备份 device.pre-balanced-20261216-010228.yaml
+
+## iter-07 · v0.5.1 · 2026-12-16 01:36
+
+**Skyline 优先**
+- 生产 Control 切至 Skyline-Hysteria2，profiles.yaml selected 同步持久化
+- device.yaml 中 Control 与 Auto 均将 Skyline-Hysteria2 置首位、Evoxt-Hysteria2 次位
+- 备份 device.pre-skyfirst-20261216-013737.yaml；出口 212.135.215.8 验证 3/3 探测正常
