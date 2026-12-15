@@ -30,3 +30,11 @@
 - 隔离环境实测确认校园网出口至东京丢包，url-test 按小包延迟选到 AnyTLS/Skyline 导致断链
 - Tokyo-Quality-Auto 由 url-test 改为 fallback，Evoxt-Hysteria2 置首位，删除 tolerance
 - 备份 device.pre-stability-20261215-232527.yaml；隔离验证出口 23.27.52.126、1MB 3.84s
+
+## iter-05 · v0.4.0 · 2026-12-15 23:59
+
+**Skyline 部署 Hysteria2 第二稳定节点**
+- Skyline 安装 sing-box 1.14.9，新建用户 skyhy，入站 0.0.0.0:24487/UDP，自签 EC P-256 证书
+- nft inet skylinecap 增加 UDP 24487 双向 quota 计数；部署 systemd-run --unit=skyhy（MemoryMax=128M）
+- device.yaml 新增 Skyline-Hysteria2（第 7 节点），备份 device.pre-skyhy-20261215-235955.yaml
+- 遗留：临时 unit 无重启策略、重启不自恢复，恢复脚本 /root/sky-hy2-setup.sh
