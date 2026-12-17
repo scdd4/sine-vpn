@@ -72,3 +72,10 @@
 - 确认 Tokyo-Quality-Auto 为 fallback：url=gstatic/generate_204、expected-status=204、interval=300
 - 判定口径为纯存活（HTTP 204），不看延迟大小与吞吐，选用顺位第一个 alive
 - 结论：顺序与实测吻合；短板为 300s 探测间隔与旧连接不迁移
+
+## iter-11 · v0.6.2 · 2026-12-17 09:35
+
+**各节点 OpenAI 可达性实测**
+- 5 节点均可访问 OpenAI 家族；Skyline-Hysteria2 最快（chatgpt 1.8–2.7s、api 0.67–0.89s）
+- Evoxt-Hysteria2 次之；Evoxt-SS-TCP 的 chatgpt.com 前端超时但 api 401 正常
+- 结论：Auto→Skyline-Hysteria2 已是 OpenAI 场景最优
