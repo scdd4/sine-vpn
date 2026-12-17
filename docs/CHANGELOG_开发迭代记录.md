@@ -60,3 +60,8 @@
 - Skyline 新增 sky-quota-json；Evoxt 新增 sky-quota-pull.sh + cron 每分钟拉取合并用量
 - wg-report 改为 total=450+1800=2250GB、used=双节点之和；server.py 上限 1e12→10e12
 - 解决用户切 Skyline 后 Clash 仍显示 450GB 的问题
+
+## iter-09 · v0.6.0 · 2026-12-17 08:55
+
+**梯子规则三项优化（国内应用）**
+- 规则审查并落地三项调整，优化国内应用直连与分流
