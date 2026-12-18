@@ -86,3 +86,11 @@
 - 定位根因：Skyline-Hysteria2 国际链路劣化（release 41–85KB/s），fallback 只看存活不下移
 - Control 锁定 Evoxt-Hysteria2；device.yaml Auto 顺位改为 Evoxt-Hy2 优先并加 max-failed-times:2
 - 备份 device.pre-ghfix-20261219-0304.yaml；修复后 release 下载 740–807KB/s
+
+## iter-13 · v0.8.0 · 2026-12-19 04:02
+
+**自动选点升级：连通性 → 速度**
+- 用户要求吞吐低于 250KB/s 即换节点，判断覆盖 GitHub 与 ChatGPT
+- Auto 由 fallback 改为 url-test：测 13MB GitHub release，speed-test-time 8s / interval 300 / tolerance 300 / max-failed-times 2
+- 三处同步：服务端 device.yaml（备份 device.pre-bwspeed-20261219-0402.yaml）、本地档案、clash-verge.yaml（payload 重载）
+- 验证 Evoxt-Hy2 GitHub ~800KB/s、ChatGPT ~540KB/s 达标；Skyline 两指标均 <250KB/s 被降权
