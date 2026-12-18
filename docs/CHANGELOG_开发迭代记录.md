@@ -79,3 +79,10 @@
 - 5 节点均可访问 OpenAI 家族；Skyline-Hysteria2 最快（chatgpt 1.8–2.7s、api 0.67–0.89s）
 - Evoxt-Hysteria2 次之；Evoxt-SS-TCP 的 chatgpt.com 前端超时但 api 401 正常
 - 结论：Auto→Skyline-Hysteria2 已是 OpenAI 场景最优
+
+## iter-12 · v0.7.0 · 2026-12-19 03:04
+
+**GitHub 访问慢修复**
+- 定位根因：Skyline-Hysteria2 国际链路劣化（release 41–85KB/s），fallback 只看存活不下移
+- Control 锁定 Evoxt-Hysteria2；device.yaml Auto 顺位改为 Evoxt-Hy2 优先并加 max-failed-times:2
+- 备份 device.pre-ghfix-20261219-0304.yaml；修复后 release 下载 740–807KB/s
