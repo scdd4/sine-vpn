@@ -94,3 +94,9 @@
 - Auto 由 fallback 改为 url-test：测 13MB GitHub release，speed-test-time 8s / interval 300 / tolerance 300 / max-failed-times 2
 - 三处同步：服务端 device.yaml（备份 device.pre-bwspeed-20261219-0402.yaml）、本地档案、clash-verge.yaml（payload 重载）
 - 验证 Evoxt-Hy2 GitHub ~800KB/s、ChatGPT ~540KB/s 达标；Skyline 两指标均 <250KB/s 被降权
+
+## iter-14 · v0.8.1 · 2026-12-19 10:30
+
+**测速相同时 Skyline 顺位更高**
+- Auto 顺位重排，Skyline 系整体提前：Skyline-Hy2 → Evoxt-Hy2 → Skyline-SS → Skyline-WG → …
+- 三处同步并验证 now=Skyline-Hysteria2、GitHub 吞吐 387KB/s 达标
