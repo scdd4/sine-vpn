@@ -100,3 +100,10 @@
 **测速相同时 Skyline 顺位更高**
 - Auto 顺位重排，Skyline 系整体提前：Skyline-Hy2 → Evoxt-Hy2 → Skyline-SS → Skyline-WG → …
 - 三处同步并验证 now=Skyline-Hysteria2、GitHub 吞吐 387KB/s 达标
+
+## iter-15 · v0.8.2 · 2026-12-19 15:55
+
+**加入延迟门槛 latency: 500**
+- 用户要求速率均达 1MB/s 以上时检查延迟，延迟特别高不选
+- Auto 组加 latency: 500（超 500ms 直接排除），顺位按当时延迟重排
+- 备份 device.pre-latency-20261219-1555.yaml；三处同步验证
