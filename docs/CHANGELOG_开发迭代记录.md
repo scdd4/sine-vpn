@@ -107,3 +107,10 @@
 - 用户要求速率均达 1MB/s 以上时检查延迟，延迟特别高不选
 - Auto 组加 latency: 500（超 500ms 直接排除），顺位按当时延迟重排
 - 备份 device.pre-latency-20261219-1555.yaml；三处同步验证
+
+## iter-16 · v0.9.0 · 2026-12-22 17:00
+
+**节点与 Gemini 连接实测**
+- Evoxt-Hysteria2 为 Gemini 全家族最佳（gemini 200 / 3.2s / 267KB/s，aistudio 200）
+- Skyline-Hy2 与 Skyline-SS-TCP 均可访问但后者 gemini 页面仅 36KB/s
+- 确认 mihomo url-test 仅支持单一 URL，无法单组多目标测速
