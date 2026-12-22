@@ -122,3 +122,10 @@
 - 保留 Tokyo-Quality-Auto（GitHub 13MB release）作通用兜底
 - rules 新增 8 条 DOMAIN-SUFFIX 分流，/rules 验证命中（gemini.google.com、chatgpt.com）
 - 备份 device.pre-multitest-20261222-1729.yaml；三处同步
+
+## iter-18 · v1.0.1 · 2026-12-22 21:20
+
+**三 auto 组加入 select 可选中 + 延迟检测**
+- Tokyo-Quality-Control members 追加 Tokyo-Quality-Auto / Gemini-Auto / ChatGPT-Auto（运行时 all=11）
+- 延迟实测：Skyline-SS-TCP ~170ms、Skyline-Hy2 ~200ms 最优；Evoxt-Hy2 350–745ms 抖动大
+- 评估结论：保留测速选优而非纯延迟，latency:500 门槛已排除不可达节点
