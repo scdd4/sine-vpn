@@ -114,3 +114,11 @@
 - Evoxt-Hysteria2 为 Gemini 全家族最佳（gemini 200 / 3.2s / 267KB/s，aistudio 200）
 - Skyline-Hy2 与 Skyline-SS-TCP 均可访问但后者 gemini 页面仅 36KB/s
 - 确认 mihomo url-test 仅支持单一 URL，无法单组多目标测速
+
+## iter-17 · v1.0.0 · 2026-12-22 17:29
+
+**三目标分流：Gemini-Auto / ChatGPT-Auto**
+- 新增 Gemini-Auto（gstatic gemini js 58KB）与 ChatGPT-Auto（chatgpt js 1.4MB），均 speed-test-time 5s / latency 500 / tolerance 200
+- 保留 Tokyo-Quality-Auto（GitHub 13MB release）作通用兜底
+- rules 新增 8 条 DOMAIN-SUFFIX 分流，/rules 验证命中（gemini.google.com、chatgpt.com）
+- 备份 device.pre-multitest-20261222-1729.yaml；三处同步
