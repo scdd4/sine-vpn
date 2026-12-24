@@ -129,3 +129,10 @@
 - Tokyo-Quality-Control members 追加 Tokyo-Quality-Auto / Gemini-Auto / ChatGPT-Auto（运行时 all=11）
 - 延迟实测：Skyline-SS-TCP ~170ms、Skyline-Hy2 ~200ms 最优；Evoxt-Hy2 350–745ms 抖动大
 - 评估结论：保留测速选优而非纯延迟，latency:500 门槛已排除不可达节点
+
+## iter-19 · v1.0.2 · 2026-12-24 11:00
+
+**VPN 状态检查 → 定位本机 WLAN 上行不稳定**
+- 服务端全健康：Evoxt 直连 github/google/chatgpt 200 <1s（release 21MB/s），节点延迟正常
+- 4 个节点逐一切换测 GitHub 全超时，同时本机直连全超时、114 DNS 100% 丢包、网关抖动 41–129ms
+- 结论：非 VPN/服务器故障，建议重连 WLAN 或换有线
