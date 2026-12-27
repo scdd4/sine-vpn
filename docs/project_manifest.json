@@ -1,0 +1,141 @@
+{
+  "id": "tokyo-vpn",
+  "title": "东京双VPS个人代理订阅",
+  "card_title": "东京双VPS代理订阅",
+  "version": "v2026.12.27",
+  "status": "live",
+  "category": "network",
+  "summary": "东京双VPS自建代理：7节点4协议，自动测速选路，私人订阅分发",
+  "description": "Evoxt 与 Skyline 两台东京 VPS 提供 WireGuard / Shadowsocks / AnyTLS / Hysteria2 共 7 个代理节点，经 HTTPS 私人订阅统一下发；客户端 Clash Verge（mihomo）按吞吐测速与延迟门槛自动选点，Gemini / ChatGPT / GitHub 三目标分流；nftables 配额硬断流，重启自动恢复。",
+  "tags": ["WireGuard", "Hysteria2", "mihomo/Clash Verge", "私人订阅", "nftables配额"],
+  "access": "private_personal_use",
+  "last_verified": "2026-12-27T21:20:00+08:00",
+  "docs": {
+    "readme": "handoff/README_项目交接文档.md",
+    "manifest": "handoff/project_manifest.json",
+    "env_example": "handoff/.env.example"
+  },
+  "route": {
+    "subpath": "",
+    "subpath_ready": false,
+    "subpath_note": "VPN 本体为代理服务，无 Web 前端，不需要在 ECS 挂载子路径、不占用 ECS 任何端口。可选 TODO：交接文档以静态路由 /vpn-docs/ 上站（Caddy handle_path，复用 443，模式同 /userscript/*）。",
+    "listen": "none（ECS 无新增监听；代理端口在 VPS 侧，见 nodes）",
+    "extra_ports": [],
+    "ecs_port_conflicts": "无。ECS 已占用 80/443/2019/3478/8080/49160-49259，本项目均不使用；阿里云安全组无需放行新端口。",
+    "websocket": false,
+    "health_check": "客户端：curl -x http://127.0.0.1:7900 -s -o /dev/null -w '%{http_code}' https://www.gstatic.com/generate_204 → 204；服务端：systemctl is-active evoxt-sub skyss skyhy 全 active 且订阅 URL 返回 200"
+  },
+  "security": {
+    "public": false,
+    "auth_needed": true,
+    "auth_note": "订阅 URL 路径 Token 视同密码（服务端仅存 sha256 比对）；SSH 公钥登录（Skyline 已禁密码）；状态页 http://10.77.0.1:8080/ 仅 WireGuard 隧道内可达。文档若上站为脱敏纯静态文本，无需鉴权；如需保护可加 Caddy basic_auth（TODO）。",
+    "csp_requirements": []
+  },
+  "runtime": {
+    "stack": "服务器：Debian 13 + sing-box 1.14.9（Skyline；Evoxt 版本 TODO 未核实）+ WireGuard + shadowsocks + AnyTLS + Hysteria2 + python3 订阅服务 + certbot（LE IP 短效证书）；客户端：Clash Verge Rev 2.5.8（mihomo v1.19.32）",
+    "centos7_compatible": true,
+    "centos7_note": "VPN 运行于 Debian 13 VPS，与 ECS 的 CentOS 7 无关；ECS 侧仅可能承载可选静态文档（纯静态，Caddy 已运行），天然兼容。无需 Docker 或静态编译二进制。",
+    "estimated_ram_mb": 0,
+    "ram_note": "ECS 无新增常驻服务（0 MB）。VPS 侧实测：Evoxt used 161/464 MB，Skyline used 308/929 MB；skyhy 峰值 RSS ~131 MB（cgroup 上限 128 MiB 曾致 OOM，TODO 提额）。",
+    "gpu_required": false,
+    "external_api_required": false,
+    "build_cmd": "none — 无构建步骤，配置即源码（device.yaml / sing-box JSON / nft 模板）",
+    "artifact_path": "C:/Users/11952/WorkBuddy/本地工作/handoff/",
+    "persist_paths": [
+      "/etc/evoxt-sub/ (Evoxt：订阅源 device.yaml + token.sha256 + 证书 + owner-url + 历史备份，按凭据对待)",
+      "/var/lib/vpn-quota/ (两台：配额已用量，cron 每分钟落盘)",
+      "/root/vpn-restore/ (两台：nft 规则模板)",
+      "/etc/sky-hy2/ + /root/sky-hy2-setup.sh (Skyline：Hy2 配置/证书/幂等恢复)",
+      "/run/credentials/skyss.service/ (Skyline：SS 配置)",
+      "/run/wgstatus/ (Evoxt：状态页，开机生成，非持久)"
+    ]
+  },
+  "servers": [
+    {
+      "role": "Evoxt 东京（订阅分发 + 4 节点）",
+      "host": "23.27.52.126",
+      "provider": "Evoxt VM-0.5（实例 ID 973169）",
+      "os": "Debian 13",
+      "specs": "1 vCPU / 512 MB / 4.9 GB 盘",
+      "price_usd_month": 2.99,
+      "provider_quota_gb": 500,
+      "local_cap_gb": 450,
+      "used_gb_snapshot": 36.11,
+      "expire": "2027-01-14",
+      "auto_renew": false,
+      "console": "https://console.evoxt.com/vmcontrolpanel.php?id=973169",
+      "services": ["evoxt-sub.service（订阅 443）", "evoxt-sub-renew.timer（证书续期 00/12 点）", "evoxt-ss-ab.service", "evoxt-alt-ab.service", "wg-web.service（状态页 10.77.0.1:8080）", "wg0（WireGuard 51820）", "vpn-boot-restore.service"]
+    },
+    {
+      "role": "Skyline 东京（3 节点）",
+      "host": "212.135.215.8",
+      "provider": "Skyline Connect JP LITE I（#5308）",
+      "os": "Debian 13 Minimal",
+      "specs": "1 vCPU / 1 GB / 8 GB 盘",
+      "price_usd_month": 3.5,
+      "provider_quota_gb": 2048,
+      "local_cap_gb": 1800,
+      "used_gb_snapshot": 68.99,
+      "expire": "2027-01-13",
+      "auto_renew": false,
+      "console": "https://skylineconnect.io/en/user/vps",
+      "services": ["skyss.service（SS 24486，netns skyss，transient）", "skyhy（Hysteria2 24487，sing-box，transient）", "skytun（WireGuard 51921，boot-restore 拉起）", "vpn-boot-restore.service"],
+      "access": "经 Evoxt 跳板 SSH（direct-tcpip），公钥登录，密码登录已禁用"
+    }
+  ],
+  "nodes": [
+    { "name": "Skyline-Hysteria2", "server": "212.135.215.8", "protocol": "hysteria2", "port": 24487, "transport": "udp", "latency_ms_snapshot": "195-200", "health": "ok（2026-12-27 OOM 后恢复）" },
+    { "name": "Skyline-Tokyo-SS-TCP", "server": "212.135.215.8", "protocol": "ss(chacha20-ietf-poly1305)", "port": 24486, "transport": "tcp", "latency_ms_snapshot": "195-387", "health": "ok" },
+    { "name": "Evoxt-Hysteria2", "server": "23.27.52.126", "protocol": "hysteria2", "port": 24485, "transport": "udp", "latency_ms_snapshot": "343-424", "health": "ok" },
+    { "name": "Evoxt-AnyTLS", "server": "23.27.52.126", "protocol": "anytls", "port": 24484, "transport": "tcp", "latency_ms_snapshot": "364-376", "health": "ok" },
+    { "name": "Evoxt-SS-TCP", "server": "23.27.52.126", "protocol": "ss-2022", "port": 24483, "transport": "tcp", "latency_ms_snapshot": "353-375", "health": "ok" },
+    { "name": "Skyline-Tokyo-WG", "server": "212.135.215.8", "protocol": "wireguard", "port": 51921, "transport": "udp", "latency_ms_snapshot": "timeout", "health": "degraded（接口监听正常，客户端不可达，TODO-2）" },
+    { "name": "Evoxt-Tokyo-HTTPS", "server": "23.27.52.126", "protocol": "wireguard", "port": 51820, "transport": "udp", "latency_ms_snapshot": "timeout", "health": "degraded（节点名为历史遗留，实为 WG；TODO-2）" }
+  ],
+  "groups": {
+    "Tokyo-Quality-Control": { "type": "select", "members": 11, "note": "7 节点 + Tokyo-Balanced + 3 个 auto 组；当前 → Tokyo-Quality-Auto" },
+    "Tokyo-Quality-Auto": { "type": "url-test", "target": "GitHub release 资产 ~13MB", "speed_test_time": "8s", "interval": 300, "tolerance": 300, "latency_cap_ms": 500, "current": "Evoxt-AnyTLS" },
+    "Gemini-Auto": { "type": "url-test", "target": "gstatic gemini js", "speed_test_time": "5s", "tolerance": 200, "latency_cap_ms": 500, "current": "Skyline-Tokyo-SS-TCP" },
+    "ChatGPT-Auto": { "type": "url-test", "target": "chatgpt.com js ~1.4MB", "speed_test_time": "5s", "tolerance": 200, "latency_cap_ms": 500, "current": "Skyline-Tokyo-SS-TCP" },
+    "Tokyo-Balanced": { "type": "load-balance", "strategy": "consistent-hashing", "members": ["Evoxt-Hysteria2", "Skyline-Hysteria2"] }
+  },
+  "quota": {
+    "total_gb": 2250,
+    "evoxt_gb": 450,
+    "skyline_gb": 1800,
+    "used_gb_snapshot": 105.1,
+    "remaining_gb_snapshot": 2144.9,
+    "reset": "随订阅头 expire=2027-01-14；nftables quota 硬断流，用量每分钟落盘",
+    "userinfo_header": "Subscription-Userinfo: upload=0; download=<used>; total=2250000000000; expire=1799856000"
+  },
+  "client": {
+    "app": "Clash Verge Rev 2.5.8",
+    "core": "mihomo v1.19.32",
+    "mixed_port": 7900,
+    "api": "Windows 命名管道（verge-mihomo-production-<hash>），secret 见本地 verge.yaml，不入库",
+    "profile_uid": "Rdh6oTTEFrAE",
+    "subscription_url_masked": "https://23.27.52.126/s/<TOKEN>（Token 获取：Evoxt /etc/evoxt-sub/owner-url，600 root，视同密码）",
+    "update_interval_min": 60,
+    "persistence_note": "store-selected=true；手动选点持久化于 profiles.yaml；本地档案每 60 分钟被订阅覆盖——服务端 device.yaml 为唯一权威源"
+  },
+  "homepage_actions": [
+    { "label": "查看交接文档", "href": "/vpn-docs/", "primary": true, "note": "TODO：尚未部署；当前仅本地 handoff/README_项目交接文档.md" },
+    { "label": "用量状态页（需 WireGuard 内网）", "href": "http://10.77.0.1:8080/", "primary": false, "note": "仅隧道内可达，不适合公开主页直链；仅供本人设备访问" }
+  ],
+  "todo": [
+    "skyhy 防复发：MemoryMax 128MiB→192-256MiB；skyss/skyhy 改常驻 unit（Restart=always）或加 cron 看门狗（2026-12-27 曾 OOM 宕机 ~15h）",
+    "排查两个 WireGuard 节点客户端不可达（Evoxt-Tokyo-HTTPS / Skyline-Tokyo-WG；服务端正常，疑家宽 UDP 路径或 nft 规则；现被 latency 门槛自动排除）",
+    "SSH 密钥单点：evoxt_jp 无口令两台共用，建议 Skyline 单独带口令密钥",
+    "续费日历：自动续费均关闭，到期 2027-01-13/14（配额同时重置），需人工处理",
+    "订阅证书复核：LE IP 短效证书 ~7 天，当前至 2026-12-31，renew timer 应 12-28 自动续期，建议次日复核",
+    "文档上站（可选）：/vpn-docs/ 静态路由 + 主页卡片",
+    "Evoxt sing-box 版本补录（Skyline 为 1.14.9）",
+    "服务器配置与运维脚本纳入 git（device.yaml 脱敏模板化）"
+  ],
+  "inventory_changes_2026_12_27": [
+    "服务端 device.yaml select 组补回 Gemini-Auto/ChatGPT-Auto（备份 device.pre-selectauto-*），订阅下发 200/232923B 验证",
+    "本地档案 Rdh6oTTEFrAE.yaml + clash-verge.yaml 同步并 payload 推送，运行时 11 成员验证",
+    "Skyline skyhy：reset-failed + sky-hy2-setup.sh 恢复（active，UDP 24487 监听，延迟 195-200ms）",
+    "旧 handoff（llm-export）归档至 handoff/archive-llm-export-20261227/"
+  ]
+}

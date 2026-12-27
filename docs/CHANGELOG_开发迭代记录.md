@@ -136,3 +136,10 @@
 - 服务端全健康：Evoxt 直连 github/google/chatgpt 200 <1s（release 21MB/s），节点延迟正常
 - 4 个节点逐一切换测 GitHub 全超时，同时本机直连全超时、114 DNS 100% 丢包、网关抖动 41–129ms
 - 结论：非 VPN/服务器故障，建议重连 WLAN 或换有线
+
+## iter-20 · v1.1.0 · 2026-12-27 20:11
+
+**交接文档盘点 + 修复两处线上故障**
+- 修复 select 组 auto 项漂移：12-22 改动未同步服务端 device.yaml 被订阅覆盖，已补服务端并三处同步（备份 device.pre-selectauto-20261227-201148.yaml），确立 device.yaml 为唯一权威源
+- 修复 Skyline-Hysteria2 OOM 宕机约 15h：12-27 06:34 被 OOM-killer 杀（cgroup 128MiB < 峰值 131.3M），reset-failed + sky-hy2-setup.sh 恢复，延迟 195–200ms
+- 生成 handoff 三件套（README_项目交接文档.md / project_manifest.json / .env.example），自检通过
