@@ -1,4 +1,4 @@
-# tokyo-vpn
+# sine-vpn
 
 东京双 VPS 个人自建代理订阅工具仓库。基于 Evoxt 与 Skyline 两台东京 VPS，提供 7 个客户端节点、合并配额 2250 GB 与按目标自动选点的 Clash Verge Rev / mihomo 订阅。
 

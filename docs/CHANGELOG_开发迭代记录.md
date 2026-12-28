@@ -157,3 +157,9 @@
 - 确定仓库定位为自建 VPN 工具仓库，整理 README、.gitignore、.env.example、交接文档与运维脚本
 - tools/pipe_get.py 与 tools/ssh_run.py 改造为全部从环境变量读取，与 .env.example 变量名一致
 - 全量敏感扫描 0 命中（无密码/私钥/订阅 Token/证书），提交 dce08dd
+
+## iter-23 · v1.2.1 · 2026-12-28 20:00
+
+**仓库定名 sine-vpn 并首次推送 GitHub**
+- 仓库名定为 sine-vpn，本地目录由 tokyo-vpn 更名，README 标题同步改为 # sine-vpn
+- 推送 main 至 https://github.com/scdd4/sine-vpn（9cf6df9），远端 HEAD 与本地一致
