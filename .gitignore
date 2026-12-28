@@ -1,0 +1,20 @@
+# 真实凭据与密钥（严禁入库）
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+id_rsa*
+id_ed25519*
+
+# 服务端与客户端本地配置快照（含实例 ID、订阅 Token、节点端口）
+config/*.local.yaml
+config/*.local.json
+
+# 日志与缓存
+*.log
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db

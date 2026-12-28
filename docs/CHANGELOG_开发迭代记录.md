@@ -150,3 +150,10 @@
 - Evoxt 侧 3 协议正常（AnyTLS 355ms / SS-TCP 350ms / Hysteria2 384ms），GitHub release 2.82MB/s
 - Skyline 侧全目标超时（服务端 skyhy active、24487 监听、内存 68MB、无新 OOM），判定本机→Skyline 链路问题
 - 三个 Auto 组最终收敛至 Evoxt-Hysteria2 / Evoxt-AnyTLS / Evoxt-AnyTLS；订阅证书 12-28 03:11 自动续期至 2027-01-03
+
+## iter-22 · v1.2.0 · 2026-12-28 19:53
+
+**建立 sine-vpn 工具仓库（脱敏交付物）**
+- 确定仓库定位为自建 VPN 工具仓库，整理 README、.gitignore、.env.example、交接文档与运维脚本
+- tools/pipe_get.py 与 tools/ssh_run.py 改造为全部从环境变量读取，与 .env.example 变量名一致
+- 全量敏感扫描 0 命中（无密码/私钥/订阅 Token/证书），提交 dce08dd
