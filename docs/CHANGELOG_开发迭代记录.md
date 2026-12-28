@@ -143,3 +143,10 @@
 - 修复 select 组 auto 项漂移：12-22 改动未同步服务端 device.yaml 被订阅覆盖，已补服务端并三处同步（备份 device.pre-selectauto-20261227-201148.yaml），确立 device.yaml 为唯一权威源
 - 修复 Skyline-Hysteria2 OOM 宕机约 15h：12-27 06:34 被 OOM-killer 杀（cgroup 128MiB < 峰值 131.3M），reset-failed + sky-hy2-setup.sh 恢复，延迟 195–200ms
 - 生成 handoff 三件套（README_项目交接文档.md / project_manifest.json / .env.example），自检通过
+
+## iter-21 · v1.1.1 · 2026-12-28 16:08
+
+**巡检：Skyline 链路劣化，自动选点收敛**
+- Evoxt 侧 3 协议正常（AnyTLS 355ms / SS-TCP 350ms / Hysteria2 384ms），GitHub release 2.82MB/s
+- Skyline 侧全目标超时（服务端 skyhy active、24487 监听、内存 68MB、无新 OOM），判定本机→Skyline 链路问题
+- 三个 Auto 组最终收敛至 Evoxt-Hysteria2 / Evoxt-AnyTLS / Evoxt-AnyTLS；订阅证书 12-28 03:11 自动续期至 2027-01-03
