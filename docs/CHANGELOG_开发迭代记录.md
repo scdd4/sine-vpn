@@ -163,3 +163,12 @@
 **仓库定名 sine-vpn 并首次推送 GitHub**
 - 仓库名定为 sine-vpn，本地目录由 tokyo-vpn 更名，README 标题同步改为 # sine-vpn
 - 推送 main 至 https://github.com/scdd4/sine-vpn（9cf6df9），远端 HEAD 与本地一致
+
+## iter-24 · v1.2.2 · 2026-12-29 11:34
+
+**Skyline 服务常驻化与防 OOM 加固 + 全线路核查**
+- 备份 Skyline `/root/sky-hy2-setup.sh` 与 `/root/vpn-boot-restore.sh`（`.bak-20261229-123344`）
+- 新建常驻 systemd unit `/etc/systemd/system/skyhy.service`（`MemoryHigh=192M / MemoryMax=256M`，`Restart=always`，`RestartSec=3s`）与 `/etc/systemd/system/skyss.service`（`MemoryHigh=128M / MemoryMax=192M`，`Restart=always`，保留 `netns skyss` 与 `LoadCredential`）
+- 更新 `/root/sky-hy2-setup.sh` 与 `/root/vpn-boot-restore.sh` 改为调用常驻 unit，经 `sh -n`、`bash -n` 与 `systemd-analyze verify` 校验后平滑切换；确认 `/run/systemd/transient/sky*` 清空、端口监听正常、nft 配额计数连续无清零（69.67 GB）
+- 多目标链路复核：5 个非 WG 节点全部恢复在线（`Skyline-Hysteria2` / `Skyline-Tokyo-SS-TCP` 延迟 176–302 ms，Evoxt 三协议 339–412 ms；代理实测 GitHub release 558 KB/s、Gemini/ChatGPT 200）；确认两个 WG 节点服务端监听与 nft 正常但自 12-21 起无新握手，判定为网络侧 WG UDP 受阻
+- 补录实测元数据：Evoxt `sing-box` 为 `1.14.9`，本机 `verge-mihomo` 内存占用 `137.7 MB`；明确仓库保持 Public 并同步更新 README、交接文档与 `project_manifest.json`

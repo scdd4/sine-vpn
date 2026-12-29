@@ -1,8 +1,8 @@
 # 《项目交接文档》—— 东京双 VPS 个人代理订阅（tokyo-vpn）
 
-> 盘点与复核：2026-12-27 20:10–21:20 CST。
-> 核实依据：两台 VPS 实机 SSH 只读核查（服务/端口/配额/证书/日志）、本地 Clash Verge 配置与 mihomo 运行时 API 实测、历史工作日志（2026-12-14 ~ 12-27）交叉比对。
-> 本文档**不包含任何真实私钥、密码、订阅 Token 或生产凭据**；敏感项一律给出获取位置，模板见 `handoff/.env.example`。
+> 盘点与复核：2026-12-29 11:15–11:35 CST（基线盘点 2026-12-27）。
+> 核实依据：两台 VPS 实机 SSH 核查与 Skyline 常驻加固验收、本地 Clash Verge 配置与 mihomo 运行时 API 多目标实测、历史工作日志（2026-12-14 ~ 12-29）交叉比对。
+> 本文档**不包含任何真实私钥、密码、订阅 Token 或生产凭据**；敏感项一律给出获取位置，模板见 `.env.example`。
 
 ---
 
@@ -12,8 +12,8 @@
 | --- | --- |
 | 项目名称 | **东京双 VPS 个人代理订阅**（内部亦称「东京双 VPS 私人 Clash 订阅」「Evoxt 日本 VPN」） |
 | 项目代号（短 ID） | **`tokyo-vpn`**（用于目录名/子路径建议与主页卡片 id） |
-| 当前版本 | **v2026.12.27**（快照版本号；项目无正式发布编号体系，以最近一次盘点日标记） |
-| 开发状态 | **已可用（live）** —— 2026-12-14 上线，日常使用中；本次盘点修复 2 处故障（见附录 C） |
+| 当前版本 | **v1.2.2 / v2026.12.29**（迭代版本号 `iter-24` + 复核快照日期） |
+| 开发状态 | **已可用（live）** —— 2026-12-14 上线，日常使用中；2026-12-29 完成 Skyline 常驻/防 OOM 加固与全线路复核 |
 | 一句话简介（≤40 字） | 东京双 VPS 自建代理：7 节点 4 协议，自动测速选路，私人订阅分发 |
 | 访问性质 | **仅限本人使用（需鉴权）** —— 订阅 URL Token 视同密码；SSH 密钥登录；状态页仅 WireGuard 隧道内可达。不公开派发、不转售 |
 
@@ -24,7 +24,7 @@
 **已核实要点（非推测）**
 
 - 7 节点、5 个代理组、8 条域名分流规则均在服务端订阅源 `device.yaml` 与客户端运行时中逐一核对存在。
-- 配额：本地硬上限 Evoxt 450 GB + Skyline 1800 GB = **2250 GB**（低于供应商 500/2048 GB），nftables quota 计量、超限断流、每分钟落盘持久化；本次盘点时已用约 **105.1 GB**（Evoxt 36.11 + Skyline 68.99），剩余约 2144.9 GB。
+- 配额：本地硬上限 Evoxt 450 GB + Skyline 1800 GB = **2250 GB**（低于供应商 500/2048 GB），nftables quota 计量、超限断流、每分钟落盘持久化；2026-12-29 复核已用约 **121.34 GB**（Evoxt 51.68 + Skyline 69.66），剩余约 **2128.66 GB**。
 - 两台 VPS 均**关闭自动续费**，到期日 2027-01-14（Evoxt）/ 2027-01-13（Skyline），需人工续费。
 - 客户端：Windows + Clash Verge Rev **2.5.8**（mihomo 核心 **v1.19.32**，经 `/version` 实测），混合代理端口 **7900**，控制 API 走 Windows 命名管道。
 
@@ -68,7 +68,7 @@
 | Evoxt | `/etc/evoxt-ss/config.json`、`/etc/evoxt-alt/server.json` | sing-box：SS-TCP / AnyTLS / Hysteria2 节点配置 |
 | Evoxt | `/root/vpn-boot-restore.sh`、`/root/vpn-restore/`、`/var/lib/vpn-quota/` | 开机恢复 + 配额模板 + 用量持久化 |
 | Evoxt | `/usr/local/sbin/{wg-report, sky-quota-pull.sh, sky-quota-json}`、`/etc/cron.d/{vpn-quota-save, sky-quota-pull}` | 状态页生成、Skyline 配额拉取、每分钟用量落盘 |
-| Skyline | `/etc/sky-hy2/{server.json, cert.pem, key.pem}`、`/root/sky-hy2-setup.sh` | Hysteria2 节点（sing-box 1.14.9）与幂等恢复脚本 |
+| Skyline | `/etc/sky-hy2/{server.json, cert.pem, key.pem}`、`/etc/systemd/system/{skyhy,skyss}.service`、`/root/sky-hy2-setup.sh` | Hysteria2 / Shadowsocks 常驻 systemd unit（`Restart=always`，`skyhy` `MemoryMax=256M`）与幂等恢复脚本 |
 | Skyline | `/run/credentials/skyss.service/ss.json` | Shadowsocks 节点配置（netns skyss 内） |
 | Skyline | `/root/vpn-boot-restore.sh`、`/root/vpn-restore/*.nft[.tpl]` | 开机恢复（netns→skytun→nft→skyss/skyhy） |
 
@@ -95,17 +95,17 @@ Clash Verge Rev 2.5.8 ──┼─ 节点 ×7 ─┬─ Evoxt 23.27.52.126 (Debi
                         └─ 状态页 ─ http://10.77.0.1:8080/  (仅 WG 隧道内可达, wg-web.service)
 ```
 
-**节点清单（2026-12-27 21:15 实测延迟，gstatic 204 经 mihomo）**
+**节点清单（2026-12-29 11:34 多目标实测延迟，经 mihomo）**
 
-| 节点 | 协议 / 端口 | 实测延迟 | 状态 |
+| 节点 | 协议 / 端口 | 实测延迟（多目标） | 状态 |
 | --- | --- | --- | --- |
-| Skyline-Hysteria2 | Hysteria2 / UDP 24487 | 195–200 ms | ✅（本次盘点 OOM 后已恢复） |
-| Skyline-Tokyo-SS-TCP | SS chacha20-ietf-poly1305 / TCP 24486 | 195–387 ms | ✅ |
-| Evoxt-Hysteria2 | Hysteria2 / UDP 24485 | 343–424 ms | ✅ |
-| Evoxt-AnyTLS | AnyTLS / TCP 24484 | 364–376 ms | ✅ |
-| Evoxt-SS-TCP | SS-2022 / TCP 24483 | 353–375 ms | ✅ |
-| Skyline-Tokyo-WG | WireGuard / UDP 51921 | 超时 | ⚠️ 接口在监听但客户端不可达（TODO-2） |
-| Evoxt-Tokyo-HTTPS | WireGuard / UDP 51820 | 超时 | ⚠️ 同上（节点名是历史遗留，实为 WG） |
+| Skyline-Hysteria2 | Hysteria2 / UDP 24487 | 182–211 ms（gemini/github 186 ms） | ✅（常驻 `skyhy.service`，256M 上限） |
+| Skyline-Tokyo-SS-TCP | SS chacha20-ietf-poly1305 / TCP 24486 | 173–302 ms（gstatic 185 ms） | ✅（常驻 `skyss.service`，192M 上限） |
+| Evoxt-Hysteria2 | Hysteria2 / UDP 24485 | 350–360 ms | ✅ |
+| Evoxt-AnyTLS | AnyTLS / TCP 24484 | 339–348 ms | ✅ |
+| Evoxt-SS-TCP | SS-2022 / TCP 24483 | 339–412 ms | ✅ |
+| Skyline-Tokyo-WG | WireGuard / UDP 51921 | 超时 | ⚠️ 服务端监听与 nft 正常，自 12-21 无新握手（疑网络侧 WG UDP 受阻） |
+| Evoxt-Tokyo-HTTPS | WireGuard / UDP 51820 | 超时 | ⚠️ 同上（节点名为历史遗留，实为 WG） |
 
 **代理组（服务端 device.yaml 与客户端运行时一致，已核实）**
 
@@ -139,7 +139,7 @@ Clash Verge Rev 2.5.8 ──┼─ 节点 ×7 ─┬─ Evoxt 23.27.52.126 (Debi
 | --- | --- | --- |
 | Debian 13 | 两台 VPS | 系统底座 |
 | WireGuard（内核 + wg-quick） | Evoxt `wg0`、Skyline `skytun` | 内核内置；Skyline 接口由 boot-restore 拉起 |
-| sing-box | Skyline `/usr/local/bin/sky-sing-box` | **1.14.9**（skyhy 启动脚本注释核实）；Evoxt `/usr/local/bin/evoxt-sing-box` 版本未核实（TODO-8） |
+| sing-box | Evoxt `/usr/local/bin/evoxt-sing-box`、Skyline `/usr/local/bin/sky-sing-box` | 两台均实测为 **1.14.9**（Go 1.26.11 linux/amd64） |
 | shadowsocks | Skyline `/usr/sbin/ss-server`（Debian 包） | skyss netns 内运行 |
 | python3 订阅服务 | Evoxt `/usr/local/lib/evoxt-sub/server.py` | 标准库 http.server，无第三方依赖 |
 | certbot（LE IP 证书） | Evoxt `/opt/evoxt-certbot/` | 短效 IP 证书（SAN `IP:23.27.52.126`，~7 天），`evoxt-sub-renew.timer` 每日 00:00/12:00 续期 + deploy-hook |
@@ -153,9 +153,9 @@ Clash Verge Rev 2.5.8 ──┼─ 节点 ×7 ─┬─ Evoxt 23.27.52.126 (Debi
 
 | 对象 | 规格 | 实测占用 |
 | --- | --- | --- |
-| Evoxt VPS | 1 vCPU / 512 MB（`free` 总 464 MB）/ 4.9 GB 盘 | 内存 used 161 MB；磁盘 1.8 G/4.9 G（39%）；load 0.00 |
-| Skyline VPS | 1 vCPU / 1 GB / 8 GB 盘 | 内存 used 308 MB / available 620 MB；load 0.00；skyhy 峰值 RSS ~131 MB |
-| 客户端 mihomo | Windows 常驻 | 约 100–200 MB 内存（经验值，未精确测量，TODO-9） |
+| Evoxt VPS | 1 vCPU / 512 MB（`free` 总 464 MB）/ 4.9 GB 盘 | 内存 used 162 MB；磁盘 1.9 G/4.9 G（40%）；load 0.00 |
+| Skyline VPS | 1 vCPU / 1 GB / 8 GB 盘 | 内存 used 313 MB / available 615 MB；load 0.00；`skyhy` 常驻上限 256M（MemoryHigh 192M） |
+| 客户端 mihomo | Windows 常驻 | 实测 `verge-mihomo` **137.7 MB**、`clash-verge` 83.3 MB、`clash-verge-service` 11.1 MB |
 | ECS 新增 | — | **0**（不新增常驻服务） |
 
 - **2C2G + 3 Mbps 的 ECS 完全够用**：本项目不占用 ECS 计算/带宽。
@@ -204,8 +204,8 @@ body: {"payload": "<完整 clash-verge.yaml 文本>"}
 | --- | --- |
 | Evoxt 服务状态 | `systemctl is-active evoxt-sub evoxt-ss-ab evoxt-alt-ab wg-web` |
 | Evoxt 节点重启 | `systemctl restart evoxt-ss-ab evoxt-alt-ab`（sing-box 单元） |
-| Skyline 服务状态 | `systemctl is-active skyss`；`systemctl is-active skyhy`（transient） |
-| Skyline Hy2 恢复（幂等） | `sh /root/sky-hy2-setup.sh`；若报「unit already loaded」先 `systemctl reset-failed skyhy.service` 再跑 |
+| Skyline 服务状态 | `systemctl is-active skyss skyhy`（均已升级为常驻 unit，带 `Restart=always`） |
+| Skyline Hy2 恢复（幂等） | `sh /root/sky-hy2-setup.sh` 或 `systemctl restart skyhy.service` |
 | 配额查看 | Evoxt：`nft list quota inet wgcap month`；Skyline：`nft list quota inet skylinecap budget`；合并视图：状态页 `http://10.77.0.1:8080/`（需 WG 内） |
 | 开机恢复 | 两台均有 `vpn-boot-restore.service`（enabled）+ `/etc/cron.d/vpn-quota-save`（每分钟落盘用量）；2026-12-16 双机冷重启验证通过 |
 | Skyline 登录 | 经 Evoxt 跳板（`ssh_run.py` 已封装 direct-tcpip）；公钥登录，密码登录已禁用 |
@@ -220,7 +220,7 @@ body: {"payload": "<完整 clash-verge.yaml 文本>"}
 | `/etc/sky-hy2/`、`/root/sky-hy2-setup.sh`（Skyline） | Hy2 配置 + 证书 + 恢复脚本 | 必含 |
 | `/run/wgstatus/`（Evoxt） | 状态页（开机生成，非持久） | 无需备份 |
 
-恢复顺序（冷启动）：boot-restore 自动完成 netns → WG 接口 → nft（带已用量）→ 各代理服务；人工介入点仅在 skyhy/skyss 这类 transient 单元（见 TODO-3）。
+恢复顺序（冷启动）：boot-restore 自动完成 netns → WG 接口 → nft（带已用量）→ 启动常驻 `skyss.service` / `skyhy.service`（运行时均由 systemd `Restart=always` 自愈）。
 
 ---
 
@@ -270,23 +270,21 @@ GET /proxies        → Tokyo-Quality-Control 成员 11 项、各组 now 非空
 
 ### 6.4 已知限制、TODO 与踩坑提醒
 
-**本次盘点发现并已修复（2026-12-27）**
+**已修复与已完成加固（2026-12-27 ~ 12-29）**
 
-1. ✅ **select 组 auto 项漂移**：12-22 加入的 `Gemini-Auto / ChatGPT-Auto` 未同步服务端，被 60 分钟订阅更新覆盖。已修复服务端 `device.yaml`（备份 `device.pre-selectauto-*`）并同步本地档案 + 运行时（11 成员验证通过）。
-2. ✅ **Skyline-Hysteria2 OOM 宕机**：12-27 06:34 被 OOM-killer 杀死（cgroup 上限 128 MiB，sing-box 峰值 131.3 MB），transient 单元无重启策略致宕机 ~15 小时。已用官方脚本恢复（延迟回到 195–200 ms，为全部节点最优）。
+1. ✅ **select 组 auto 项漂移（12-27）**：补齐服务端 `device.yaml` 并三处同步（11 成员验证通过）。
+2. ✅ **Skyline `skyhy` / `skyss` 常驻化与防 OOM 加固（12-29）**：迁移为 `/etc/systemd/system/{skyhy,skyss}.service`，`skyhy` 内存限额由 `128 MiB` 提至 `MemoryHigh=192M / MemoryMax=256M`（`skyss` `128M / 192M`），均启用 `Restart=always`（`RestartSec=3s`）；`vpn-boot-restore.sh` 与 `sky-hy2-setup.sh` 同步更新并备份。
+3. ✅ **订阅证书续期复核（12-29）**：LE IP 证书已于 12-28 自动续期至 **`2027-01-03 19:11 GMT`**。
+4. ✅ **元数据补录（12-29）**：确认 Evoxt `sing-box` 版本 `1.14.9`、本机 `verge-mihomo` 内存 `137.7 MB`。
 
 **TODO（按优先级）**
 
-1. **skyhy 防复发**：`sky-hy2-setup.sh` 中 `MemoryMax=134217728`（128 MiB）低于实测峰值，建议提至 192–256 MiB；并将 skyhy/skyss 由 transient 改为常驻 unit（`Restart=always`）或加 cron 看门狗。
-2. **两个 WireGuard 节点客户端不可达**（Evoxt-Tokyo-HTTPS、Skyline-Tokyo-WG 均超时；服务端接口/端口正常，Skyline 最后握手 2026-12-21）：需排查家宽 UDP 路径或 nft 规则；当前被 `latency: 500` 门槛自动排除，不影响使用体验，但节点冗余实际只剩 5 个。
-3. **Skyline 服务无运行时自愈**：skyss/skyhy 均为 `systemd-run` transient，崩溃后不会自动拉起（boot-restore 只覆盖开机）。
-4. **SSH 密钥单点**：`evoxt_jp` 无口令、两台共用，一把失守两台同失；建议 Skyline 单独签发带口令密钥。
-5. **续费日历**：两台自动续费均关闭，到期 2027-01-13（Skyline）/ 2027-01-14（Evoxt），配额同时重置；需人工处理，建议设提醒。
-6. **订阅证书**：LE IP 短效证书（~7 天），当前有效期至 2026-12-31，renew timer（每日 00/12 点）应于 12-28 自动续期——**建议 12-28 后复核一次** `openssl x509 -in /etc/evoxt-sub/tls-chain.pem -noout -dates`。
-7. **文档上站**（可选）：`/vpn-docs/` 静态路由 + 主页卡片（manifest `homepage_actions` 已预留）。
-8. **Evoxt sing-box 版本未核实**（Skyline 为 1.14.9）；下次巡检补录。
-9. **客户端 mihomo 内存占用**为经验值，未精确测量。
-10. **无版本控制**：服务器配置与本地脚本均无 git 仓库；建议将 device.yaml 模板化入库（脱敏后）。
+1. **续费日历（P0）**：两台自动续费均关闭，到期 **2027-01-13**（Skyline）/ **2027-01-14**（Evoxt），配额同时重置；需人工处理，建议设提醒。
+2. **两个 WireGuard 节点客户端不可达（P1）**（Evoxt-Tokyo-HTTPS、Skyline-Tokyo-WG 均超时；服务端监听与 nft 正常，两机最后握手均停留在 2026-12-21，高度指向网络侧 WG UDP 受阻）：当前被 `latency: 500` 自动排除，实际可用 5 节点。
+3. **SSH 密钥单点（P1）**：`evoxt_jp` 无口令、两台共用，一把失守两台同失；建议 Skyline 单独签发带口令密钥。
+4. **订阅证书周期复核（P2）**：LE IP 短效证书（~7 天，当前至 2027-01-03），巡检时常规复核 `openssl x509 -in /etc/evoxt-sub/tls-chain.pem -noout -dates`。
+5. **文档上站（P3，可选）**：`/vpn-docs/` 静态路由 + 主页卡片（manifest `homepage_actions` 已预留）。
+6. **服务端配置模板化入库（P3）**：将脱敏后的 `device.yaml` / systemd / nft 模板纳入 `sine-vpn` 仓库。
 
 **踩坑提醒（历史教训）**
 
@@ -319,7 +317,9 @@ GET /proxies        → Tokyo-Quality-Control 成员 11 项、各组 now 非空
 | 2026-12-19 | GitHub 慢修复：Auto 组测速目标改为 GitHub release 资产（吞吐选优）+ `latency: 500` 延迟门槛 |
 | 2026-12-22 | 三目标分流：新增 Gemini-Auto / ChatGPT-Auto 组 + 8 条 DOMAIN-SUFFIX 规则；select 组纳入 auto 项 |
 | 2026-12-24 | 「连接不畅」定位为本机 WLAN 上行不稳定（非 VPN 故障） |
-| 2026-12-27 | **本次盘点**：修复 select 组漂移（服务端同步）+ 恢复 OOM 宕机的 Skyline-Hysteria2；生成本交接文档 |
+| 2026-12-27 | 盘点与修复：修复 select 组漂移（服务端同步）+ 恢复 OOM 宕机的 Skyline-Hysteria2；生成交接文档 |
+| 2026-12-28 | 巡检与建仓：确认自动选点收敛至 Evoxt；建立公开脱敏仓库 `scdd4/sine-vpn` |
+| 2026-12-29 | **常驻化加固与复核**：Skyline `skyhy`/`skyss` 升级常驻 systemd unit（256M/192M + `Restart=always`）；全线路 5 节点复核正常；补录 sing-box/mihomo 实测数据并同步仓库 |
 
 ## 附录 C：本次盘点操作记录（2026-12-27，均有备份可回滚）
 
