@@ -1,7 +1,11 @@
-# 真实凭据与密钥（严禁入库）
+# 真实凭据、私有本地归档与密钥（严禁入库）
 .env
 .env.*
 !.env.example
+.local/
+*.zip
+*.bak
+*.bak-*
 *.pem
 *.key
 *.crt

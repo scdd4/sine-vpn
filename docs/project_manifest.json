@@ -2,7 +2,7 @@
   "id": "tokyo-vpn",
   "title": "东京双VPS个人代理订阅",
   "card_title": "东京双VPS代理订阅",
-  "version": "v1.2.2",
+  "version": "v1.2.3",
   "status": "live",
   "category": "network",
   "summary": "东京双VPS自建代理：7节点4协议，自动测速选路，私人订阅分发",
@@ -40,7 +40,7 @@
     "gpu_required": false,
     "external_api_required": false,
     "build_cmd": "none — 无构建步骤，配置即源码（device.yaml / sing-box JSON / nft 模板）",
-    "artifact_path": "C:/Users/11952/WorkBuddy/本地工作/handoff/",
+    "artifact_path": "C:/Users/11952/Desktop/SineWebSite/VPN/",
     "persist_paths": [
       "/etc/evoxt-sub/ (Evoxt：订阅源 device.yaml + token.sha256 + 证书 + owner-url + 历史备份，按凭据对待)",
       "/var/lib/vpn-quota/ (两台：配额已用量，cron 每分钟落盘)",

@@ -10,7 +10,7 @@
 |---|---|
 | `docs/README_项目交接文档.md` | 完整中文交接文档（6 章节，v2026.12.29） |
 | `docs/project_manifest.json` | 与交接文档等价的结构化清单（7 节点 / 2 服务器 / 5 代理组 / 配额 / TODO） |
-| `docs/CHANGELOG_开发迭代记录.md` | 真实迭代版本记录（`v0.1.0` → `v1.2.2`） |
+| `docs/CHANGELOG_开发迭代记录.md` | 真实迭代版本记录（`v0.1.0` → `v1.2.3`） |
 | `docs/交接总览_新对话接管.md` | 接管总览、SOP 与历史决策链 |
 | `.env.example` | 运维环境变量模板（仅占位符与获取方式） |
 | `tools/ssh_run.py` | SSH / 跳板机运维封装（paramiko，读取环境变量） |

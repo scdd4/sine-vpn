@@ -172,3 +172,10 @@
 - 更新 `/root/sky-hy2-setup.sh` 与 `/root/vpn-boot-restore.sh` 改为调用常驻 unit，经 `sh -n`、`bash -n` 与 `systemd-analyze verify` 校验后平滑切换；确认 `/run/systemd/transient/sky*` 清空、端口监听正常、nft 配额计数连续无清零（69.67 GB）
 - 多目标链路复核：5 个非 WG 节点全部恢复在线（`Skyline-Hysteria2` / `Skyline-Tokyo-SS-TCP` 延迟 176–302 ms，Evoxt 三协议 339–412 ms；代理实测 GitHub release 558 KB/s、Gemini/ChatGPT 200）；确认两个 WG 节点服务端监听与 nft 正常但自 12-21 起无新握手，判定为网络侧 WG UDP 受阻
 - 补录实测元数据：Evoxt `sing-box` 为 `1.14.9`，本机 `verge-mihomo` 内存占用 `137.7 MB`；明确仓库保持 Public 并同步更新 README、交接文档与 `project_manifest.json`
+
+## iter-25 · v1.2.3 · 2026-12-29 11:45
+
+**本地仓库归位至独立工作区、去重整理与 `.env` 自动加载**
+- 将 `sine-vpn` 仓库自 `WorkBuddy/本地工作/sine-vpn/` 迁移至独立目录 `C:/Users/11952/Desktop/SineWebSite/VPN/`
+- 清理 `WorkBuddy/本地工作/` 下属于本项目的重复文件、旧版入口、旧测速快照及 45 个一次性历史诊断脚本，仅保留单份完整历史归档于 `.local/archive/`（已加入 `.gitignore`）
+- 增强 `tools/ssh_run.py` 与 `tools/pipe_get.py`：支持标准库自动读取仓库根目录 `.env` 与 `~` 路径展开；更新 `.gitignore`（排除 `.local/`、`*.zip`、`*.bak*`）及交接文档本地路径引用

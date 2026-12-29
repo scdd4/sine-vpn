@@ -12,7 +12,7 @@
 | --- | --- |
 | 项目名称 | **东京双 VPS 个人代理订阅**（内部亦称「东京双 VPS 私人 Clash 订阅」「Evoxt 日本 VPN」） |
 | 项目代号（短 ID） | **`tokyo-vpn`**（用于目录名/子路径建议与主页卡片 id） |
-| 当前版本 | **v1.2.2 / v2026.12.29**（迭代版本号 `iter-24` + 复核快照日期） |
+| 当前版本 | **v1.2.3 / v2026.12.29**（迭代版本号 `iter-25` + 复核快照日期） |
 | 开发状态 | **已可用（live）** —— 2026-12-14 上线，日常使用中；2026-12-29 完成 Skyline 常驻/防 OOM 加固与全线路复核 |
 | 一句话简介（≤40 字） | 东京双 VPS 自建代理：7 节点 4 协议，自动测速选路，私人订阅分发 |
 | 访问性质 | **仅限本人使用（需鉴权）** —— 订阅 URL Token 视同密码；SSH 密钥登录；状态页仅 WireGuard 隧道内可达。不公开派发、不转售 |
@@ -43,18 +43,17 @@
 - [ ] Web 后端 / API 服务（无；订阅服务为极简 python3 HTTP 服务，仅 Evoxt VPS 本机 443）
 - [ ] 桌面端 / 客户端安装包（无；客户端使用 Clash Verge Rev 官方发行版，不自建分发）
 
-**本地交付物（绝对路径，均已核实存在）**
+**本地交付物（绝对路径，2026-12-29 整理归位至独立工作区）**
 
 | 角色 | 本地绝对路径 | 说明 |
 | --- | --- | --- |
-| 初始接管手册 | `C:\Users\11952\WorkBuddy\本地工作\东京双VPS交接_2026-12-14\00-先读-项目交接.md` | 2026-12-14 快照：架构、账期、运维限制、重启陷阱 |
-| 下单准备清单 | `C:\Users\11952\WorkBuddy\本地工作\Evoxt日本VPN_下单与配置准备清单_2026-12-14.md` | 历史文档（VPS 已购并上线，其中「未下单」状态已过时） |
-| 隔离测速环境 | `C:\Users\11952\WorkBuddy\本地工作\.workbuddy\vpn-test\` | 独立 mihomo 实例（端口 17900/19097）与多份候选配置；含 `测试报告_2026-12-15.md`（6 节点实测对比） |
-| 运维脚本 | `C:\Users\11952\WorkBuddy\本地工作\.workbuddy\ssh_run.py`、`pipe_get.py` | SSH（含 Skyline 跳板）与 mihomo 命名管道 API 封装 |
-| ECS/Caddy 背景文档 | `C:\Users\11952\WorkBuddy\本地工作\服务器与域名配置文档\` | 个人站点 sine.yn.cn 基础设施（**内含真实凭证，勿随本包外发**） |
-| 本项目交接文档 | `C:\Users\11952\WorkBuddy\本地工作\handoff\README_项目交接文档.md` | 本文档 |
-| 结构化清单 | `C:\Users\11952\WorkBuddy\本地工作\handoff\project_manifest.json` | 主页/自动化读取 |
-| 环境变量模板 | `C:\Users\11952\WorkBuddy\本地工作\handoff\.env.example` | 运维变量模板，无真实值 |
+| 项目 Git 仓库根目录 | `C:\Users\11952\Desktop\SineWebSite\VPN\` | 公开脱敏仓库（`scdd4/sine-vpn`），含 `README.md`、`docs/`、`tools/`、`.env.example` |
+| 本项目交接文档 | `C:\Users\11952\Desktop\SineWebSite\VPN\docs\README_项目交接文档.md` | 本文档 |
+| 结构化清单 | `C:\Users\11952\Desktop\SineWebSite\VPN\docs\project_manifest.json` | 主页/自动化读取 |
+| 环境变量模板 | `C:\Users\11952\Desktop\SineWebSite\VPN\.env.example` | 运维变量模板，无真实值；本机真实值放 `.env`（gitignored） |
+| 运维脚本 | `C:\Users\11952\Desktop\SineWebSite\VPN\tools\ssh_run.py`、`pipe_get.py` | 自动读取 `.env` 的 SSH（含跳板）与 mihomo 命名管道封装 |
+| 本地历史归档包 | `C:\Users\11952\Desktop\SineWebSite\VPN\.local\archive\sine-vpn_交接总包_非脱敏_2026-12-29.zip` | 单份完整历史快照（含初始 12-14 交接、vpn-test 测速记录等，gitignored，**禁外发/入库**） |
+| ECS/Caddy 背景文档 | `C:\Users\11952\WorkBuddy\本地工作\服务器与域名配置文档\` | 跨项目共享基础设施文档（**含真实凭证，勿随本包外发**） |
 
 > 归档说明：`handoff/` 下原有 llm-export（油猴脚本）交接文档，已移至 `handoff\archive-llm-export-20261227\`，未被覆盖。
 

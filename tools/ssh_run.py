@@ -11,11 +11,30 @@
 """
 import os
 import sys
+from pathlib import Path
 import paramiko
+
+
+def _load_dotenv():
+    env_path = Path(__file__).resolve().parent.parent / ".env"
+    if not env_path.is_file():
+        return
+    for raw in env_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        k = k.strip()
+        v = v.strip().strip('"').strip("'")
+        if k and k not in os.environ:
+            os.environ[k] = v
+
+
+_load_dotenv()
 
 HOST = os.environ.get("EVOXT_HOST", "")
 USER = os.environ.get("VPS_SSH_USER", "root")
-KEY = os.environ.get("VPS_SSH_KEY_PATH", "")
+KEY = os.path.expanduser(os.environ.get("VPS_SSH_KEY_PATH", ""))
 SKY = os.environ.get("SKYLINE_HOST", "")
 SKY_USER = USER
 
