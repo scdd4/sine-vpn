@@ -202,3 +202,13 @@
 - 实测发现 3 个 `url-test` 组以 300s 周期并发大文件测速叠加 Skyline 链路抖动（180–1899ms/超时），导致 `ChatGPT-Auto` 与 `Tokyo-Quality-Auto` 活连接分散到 3–4 个节点、频繁跳 IP
 - 备份 `/etc/evoxt-sub/device.pre-antiChurn-20261230-162146.yaml`，将三个 `url-test` 组参数调优为：错峰拉长探测周期（`Tokyo-Quality-Auto: 900s`、`Gemini-Auto: 960s`、`ChatGPT-Auto: 1020s`）、容差统一放宽至 `tolerance: 400`、`Tokyo-Quality-Auto` 顺位改由最稳的 `Evoxt-Hysteria2` 置首（与 `Gemini-Auto`/`ChatGPT-Auto` 一致）
 - 订阅下发校验 `HTTP 200 / 233,793 B` 通过；不改动本机 Clash 设置，由客户端刷新订阅拉取生效
+
+## iter-29 · v1.2.7 · 2026-12-30 16:38
+
+**国内分流规则审计与优化（修复 `Evoxt-CN-IP` 漏斗 + 补齐遗漏国内站 + Bing 区分）**
+- 备份 `/etc/evoxt-sub/device.pre-rulesopt-20261230-163827.yaml`
+- 移除第 30 条 `RULE-SET,Evoxt-CN-IP,DIRECT,no-resolve` 中的 `,no-resolve`，使其在已补齐国内 DNS 的前提下对未收录的国内 IP 域名真正生效兜底
+- 区分 Bing 国内外：`DOMAIN,cn.bing.com,DIRECT`（国内必应直连）与 `DOMAIN-SUFFIX,bing.com,Tokyo-Quality-Control`（`www.bing.com` 等国际版走代理，防止被国内 IP 202.89.233.101 截胡）
+- 清理不必要强制中转规则 `DOMAIN,apple.cn` 与 `DOMAIN,amazon.cn`
+- `Evoxt-CN-Domain` 新增 15 条遗漏域名（3,729 → 3,744）：国内 AI（`deepseek.com` / `kimi.com` / `qianwen.com` / `volcengine.com` / `minimaxi.com` / `hailuoai.com` / `stepfun.com` / `zcode.z.ai`）、游戏及 Steam 国内下载 CDN（`steamchina.com` / `eccdnx.com` / `dl.steam.clngaa.com` / `xz.pphimalayanrt.com` / `kurogames.com`）、Windows 连通性检测（`msftconnecttest.com` / `msftncsi.com`）
+- 订阅下发校验 `HTTP 200 / 234,108 B` 通过；不改动本机 Clash 设置，由客户端刷新订阅拉取生效
