@@ -195,3 +195,10 @@
 - 定位 WeGame 更新《英雄联盟》报错 `SSL连接失败（错误码 7813035）` 根因：订阅 `device.yaml` 缺失 `dns` 段且本机未启用 DNS 覆写，导致 TUN 注入的残缺 `dns` 块将 `dlied1.qq.com` / `dldir1.qq.com` 解析为腾讯海外 IP（`43.141.131.x`）后命中 `DIRECT` 直连超时与 TLS 握手失败
 - 备份 `/etc/evoxt-sub/device.pre-dnsfix-20261230-160745.yaml`，在服务端权威源 `/etc/evoxt-sub/device.yaml` 补齐顶层 `dns:` 配置：`default-nameserver` / `direct-nameserver`（`223.5.5.5`、`119.29.29.29`）、`nameserver`（国内 UDP + 阿里/腾讯 DoH）、`proxy-server-nameserver`，以及 23 条 `fake-ip-filter`（含局域网、NTP、STUN、Windows NCSI 及 `+.qq.com` / `+.wegame.com.cn` / `+.gtimg.com` / `+.gtimg.cn` / `+.myqcloud.com` / `+.qcloud.com` / `+.tencent.com`）
 - 订阅下发校验 `HTTP 200 / 233,900 B` 通过；按用户要求不修改本机 Clash 配置，由客户端刷新订阅自动拉取生效
+
+## iter-28 · v1.2.6 · 2026-12-30 16:21
+
+**自动选点降频调优（方案 A，消除 5 分钟乒乓切换）**
+- 实测发现 3 个 `url-test` 组以 300s 周期并发大文件测速叠加 Skyline 链路抖动（180–1899ms/超时），导致 `ChatGPT-Auto` 与 `Tokyo-Quality-Auto` 活连接分散到 3–4 个节点、频繁跳 IP
+- 备份 `/etc/evoxt-sub/device.pre-antiChurn-20261230-162146.yaml`，将三个 `url-test` 组参数调优为：错峰拉长探测周期（`Tokyo-Quality-Auto: 900s`、`Gemini-Auto: 960s`、`ChatGPT-Auto: 1020s`）、容差统一放宽至 `tolerance: 400`、`Tokyo-Quality-Auto` 顺位改由最稳的 `Evoxt-Hysteria2` 置首（与 `Gemini-Auto`/`ChatGPT-Auto` 一致）
+- 订阅下发校验 `HTTP 200 / 233,793 B` 通过；不改动本机 Clash 设置，由客户端刷新订阅拉取生效

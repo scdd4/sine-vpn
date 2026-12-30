@@ -12,7 +12,7 @@
 | --- | --- |
 | 项目名称 | **东京双 VPS 个人代理订阅**（内部亦称「东京双 VPS 私人 Clash 订阅」「Evoxt 日本 VPN」） |
 | 项目代号（短 ID） | **`tokyo-vpn`**（用于目录名/子路径建议与主页卡片 id） |
-| 当前版本 | **v1.2.5 / v2026.12.30**（迭代版本号 `iter-27` + 复核快照日期） |
+| 当前版本 | **v1.2.6 / v2026.12.30**（迭代版本号 `iter-28` + 复核快照日期） |
 | 开发状态 | **已可用（live）** —— 2026-12-14 上线，日常使用中；2026-12-29 完成 Skyline 常驻/防 OOM 加固与全线路复核 |
 | 一句话简介（≤40 字） | 东京双 VPS 自建代理：7 节点 4 协议，自动测速选路，私人订阅分发 |
 | 访问性质 | **仅限本人使用（需鉴权）** —— 订阅 URL Token 视同密码；SSH 密钥登录；状态页仅 WireGuard 隧道内可达。不公开派发、不转售 |
@@ -111,9 +111,9 @@ Clash Verge Rev 2.5.8 ──┼─ 节点 ×7 ─┬─ Evoxt 23.27.52.126 (Debi
 | 组 | 类型 | 选点逻辑 |
 | --- | --- | --- |
 | `Tokyo-Quality-Control` | select | 手动总控，**11 个成员**（7 节点 + Tokyo-Balanced + 3 个 auto 组）；当前指向 `Tokyo-Quality-Auto` |
-| `Tokyo-Quality-Auto` | url-test | 测速目标 GitHub release 资产（~13 MB），`speed-test-time: 8s`、`interval: 300`、`tolerance: 300`、`latency: 500`（延迟门槛 ms）、`max-failed-times: 2` |
-| `Gemini-Auto` | url-test | 测速目标 gstatic gemini js；`speed-test-time: 5s`、`tolerance: 200`、`latency: 500` |
-| `ChatGPT-Auto` | url-test | 测速目标 chatgpt.com js（~1.4 MB）；参数同 Gemini-Auto |
+| `Tokyo-Quality-Auto` | url-test | 测速目标 GitHub release 资产（~13 MB），`speed-test-time: 8s`、`interval: 900`、`tolerance: 400`、`latency: 500`、`max-failed-times: 2`（`Evoxt-Hysteria2` 置首） |
+| `Gemini-Auto` | url-test | 测速目标 gstatic gemini js；`speed-test-time: 5s`、`interval: 960`、`tolerance: 400`、`latency: 500` |
+| `ChatGPT-Auto` | url-test | 测速目标 chatgpt.com js（~1.4 MB）；`speed-test-time: 5s`、`interval: 1020`、`tolerance: 400`、`latency: 500` |
 | `Tokyo-Balanced` | load-balance | consistent-hashing，Evoxt-Hysteria2 + Skyline-Hysteria2 双活 |
 
 **分流规则**：`gemini.google.com / aistudio.google.com / generativelanguage.googleapis.com / gstatic.com → Gemini-Auto`；`chatgpt.com / oaistatic.com / openai.com / chat.openai.com → ChatGPT-Auto`；其余走 MetaCubeX 国内规则（国内直连）+ `MATCH → Tokyo-Quality-Control`。规则命中已于 2026-12-22 经 `/rules` hitCount 验证。
@@ -319,7 +319,7 @@ GET /proxies        → Tokyo-Quality-Control 成员 11 项、各组 now 非空
 | 2026-12-27 | 盘点与修复：修复 select 组漂移（服务端同步）+ 恢复 OOM 宕机的 Skyline-Hysteria2；生成交接文档 |
 | 2026-12-28 | 巡检与建仓：确认自动选点收敛至 Evoxt；建立公开脱敏仓库 `scdd4/sine-vpn` |
 | 2026-12-29 | 常驻化加固与仓库迁移：Skyline `skyhy`/`skyss` 升级常驻 unit；仓库迁移至 `Desktop/SineWebSite/VPN` 并去重 |
-| 2026-12-30 | **全节点开启 UDP 转发 + 补齐订阅 DNS**：① Evoxt SS/AnyTLS 与 Skyline SS 补齐 UDP 转发与 nft 配额规则并实测全通过；② 权威源 `device.yaml` 补齐国内 DNS（`223.5.5.5`/`119.29.29.29`/DoH）与 23 条 `fake-ip-filter`，修复 WeGame/腾讯 CDN 解析到海外 IP 引发的 SSL 失败（7813035） |
+| 2026-12-30 | **全节点 UDP + 订阅 DNS + 选点降频**：① Evoxt SS/AnyTLS 与 Skyline SS 补齐 UDP 转发并实测全通过；② 权威源 `device.yaml` 补齐国内 DNS 与 23 条 `fake-ip-filter` 修复 WeGame SSL 7813035；③ 三 `url-test` 组按方案 A 错峰降频（`900/960/1020s`、`tolerance: 400`、`Evoxt-Hysteria2` 置首）消除乒乓切点 |
 
 ## 附录 C：本次盘点操作记录（2026-12-27，均有备份可回滚）
 
