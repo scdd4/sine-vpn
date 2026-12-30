@@ -188,3 +188,10 @@
 - **Skyline-Tokyo-SS-TCP（24486）**：备份并修改 `/etc/sky-tunnel/ss.json` 新增 `"mode": "tcp_and_udp"`，重启 `skyss.service` 确认 TCP+UDP 双监听；新增实时 nftables UDP 24486 DNAT 并在 `skyssgate` 的 `drop` 之前插入配额转发规则，同步更新 `/root/vpn-restore/{skyssnat.nft,skylinecap.nft.tpl}`
 - **订阅与客户端同步**：备份 `device.pre-alludp-20261230-155712.yaml`，将权威源 `/etc/evoxt-sub/device.yaml` 全部 7 节点统一设为 `udp: true`（订阅校验 `HTTP 200 / 232,920 B`），同步本地 Clash Verge 档案并 payload 推送运行时
 - **端到端实测验证**：通过 `127.0.0.1:7900` SOCKS5 UDP ASSOCIATE 逐节点实测 5 个在线节点（`Evoxt-AnyTLS`、`Evoxt-SS-TCP`、`Evoxt-Hysteria2`、`Skyline-Tokyo-SS-TCP`、`Skyline-Hysteria2`），STUN（`stun.cloudflare.com:3478`）与 UDP DNS（`8.8.8.8:53`）全部 `OK` 并命中对应 VPS 出口 IP 与 nftables 配额规则
+
+## iter-27 · v1.2.5 · 2026-12-30 16:07
+
+**权威订阅补齐标准国内 DNS 与 `fake-ip-filter`（修复 WeGame SSL 7813035）**
+- 定位 WeGame 更新《英雄联盟》报错 `SSL连接失败（错误码 7813035）` 根因：订阅 `device.yaml` 缺失 `dns` 段且本机未启用 DNS 覆写，导致 TUN 注入的残缺 `dns` 块将 `dlied1.qq.com` / `dldir1.qq.com` 解析为腾讯海外 IP（`43.141.131.x`）后命中 `DIRECT` 直连超时与 TLS 握手失败
+- 备份 `/etc/evoxt-sub/device.pre-dnsfix-20261230-160745.yaml`，在服务端权威源 `/etc/evoxt-sub/device.yaml` 补齐顶层 `dns:` 配置：`default-nameserver` / `direct-nameserver`（`223.5.5.5`、`119.29.29.29`）、`nameserver`（国内 UDP + 阿里/腾讯 DoH）、`proxy-server-nameserver`，以及 23 条 `fake-ip-filter`（含局域网、NTP、STUN、Windows NCSI 及 `+.qq.com` / `+.wegame.com.cn` / `+.gtimg.com` / `+.gtimg.cn` / `+.myqcloud.com` / `+.qcloud.com` / `+.tencent.com`）
+- 订阅下发校验 `HTTP 200 / 233,900 B` 通过；按用户要求不修改本机 Clash 配置，由客户端刷新订阅自动拉取生效
