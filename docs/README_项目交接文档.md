@@ -12,7 +12,7 @@
 | --- | --- |
 | 项目名称 | **东京双 VPS 个人代理订阅**（内部亦称「东京双 VPS 私人 Clash 订阅」「Evoxt 日本 VPN」） |
 | 项目代号（短 ID） | **`tokyo-vpn`**（用于目录名/子路径建议与主页卡片 id） |
-| 当前版本 | **v1.2.3 / v2026.12.29**（迭代版本号 `iter-25` + 复核快照日期） |
+| 当前版本 | **v1.2.4 / v2026.12.30**（迭代版本号 `iter-26` + 复核快照日期） |
 | 开发状态 | **已可用（live）** —— 2026-12-14 上线，日常使用中；2026-12-29 完成 Skyline 常驻/防 OOM 加固与全线路复核 |
 | 一句话简介（≤40 字） | 东京双 VPS 自建代理：7 节点 4 协议，自动测速选路，私人订阅分发 |
 | 访问性质 | **仅限本人使用（需鉴权）** —— 订阅 URL Token 视同密码；SSH 密钥登录；状态页仅 WireGuard 隧道内可达。不公开派发、不转售 |
@@ -98,11 +98,11 @@ Clash Verge Rev 2.5.8 ──┼─ 节点 ×7 ─┬─ Evoxt 23.27.52.126 (Debi
 
 | 节点 | 协议 / 端口 | 实测延迟（多目标） | 状态 |
 | --- | --- | --- | --- |
-| Skyline-Hysteria2 | Hysteria2 / UDP 24487 | 182–211 ms（gemini/github 186 ms） | ✅（常驻 `skyhy.service`，256M 上限） |
-| Skyline-Tokyo-SS-TCP | SS chacha20-ietf-poly1305 / TCP 24486 | 173–302 ms（gstatic 185 ms） | ✅（常驻 `skyss.service`，192M 上限） |
-| Evoxt-Hysteria2 | Hysteria2 / UDP 24485 | 350–360 ms | ✅ |
-| Evoxt-AnyTLS | AnyTLS / TCP 24484 | 339–348 ms | ✅ |
-| Evoxt-SS-TCP | SS-2022 / TCP 24483 | 339–412 ms | ✅ |
+| Skyline-Hysteria2 | Hysteria2 / UDP 24487（UDP ✅） | 182–211 ms | ✅（常驻 `skyhy.service`，256M 上限，STUN/DNS 实测通过） |
+| Skyline-Tokyo-SS-TCP | SS chacha20-ietf-poly1305 / TCP+UDP 24486（UDP ✅） | 173–302 ms | ✅（常驻 `skyss.service`，12-30 开启 UDP 并实测通过） |
+| Evoxt-Hysteria2 | Hysteria2 / UDP 24485（UDP ✅） | 350–360 ms | ✅（STUN/DNS/QUIC 实测通过） |
+| Evoxt-AnyTLS | AnyTLS / TCP 24484（UoT UDP ✅） | 339–348 ms | ✅（12-30 开启 UDP-over-TCP 并实测通过） |
+| Evoxt-SS-TCP | SS-2022 / TCP+UDP 24483（UDP ✅） | 339–412 ms | ✅（12-30 开启 UDP 并实测通过） |
 | Skyline-Tokyo-WG | WireGuard / UDP 51921 | 超时 | ⚠️ 服务端监听与 nft 正常，自 12-21 无新握手（疑网络侧 WG UDP 受阻） |
 | Evoxt-Tokyo-HTTPS | WireGuard / UDP 51820 | 超时 | ⚠️ 同上（节点名为历史遗留，实为 WG） |
 
@@ -318,7 +318,8 @@ GET /proxies        → Tokyo-Quality-Control 成员 11 项、各组 now 非空
 | 2026-12-24 | 「连接不畅」定位为本机 WLAN 上行不稳定（非 VPN 故障） |
 | 2026-12-27 | 盘点与修复：修复 select 组漂移（服务端同步）+ 恢复 OOM 宕机的 Skyline-Hysteria2；生成交接文档 |
 | 2026-12-28 | 巡检与建仓：确认自动选点收敛至 Evoxt；建立公开脱敏仓库 `scdd4/sine-vpn` |
-| 2026-12-29 | **常驻化加固与复核**：Skyline `skyhy`/`skyss` 升级常驻 systemd unit（256M/192M + `Restart=always`）；全线路 5 节点复核正常；补录 sing-box/mihomo 实测数据并同步仓库 |
+| 2026-12-29 | 常驻化加固与仓库迁移：Skyline `skyhy`/`skyss` 升级常驻 unit；仓库迁移至 `Desktop/SineWebSite/VPN` 并去重 |
+| 2026-12-30 | **全节点开启 UDP 转发**：Evoxt SS（24483）/ AnyTLS（UoT）/ Skyline SS（24486）补齐服务端入站、nft 配额转发规则、reboot 模板与权威订阅 `udp: true`，5 个在线节点 STUN/DNS 实测全通过 |
 
 ## 附录 C：本次盘点操作记录（2026-12-27，均有备份可回滚）
 

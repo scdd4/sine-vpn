@@ -2,14 +2,14 @@
   "id": "tokyo-vpn",
   "title": "东京双VPS个人代理订阅",
   "card_title": "东京双VPS代理订阅",
-  "version": "v1.2.3",
+  "version": "v1.2.4",
   "status": "live",
   "category": "network",
   "summary": "东京双VPS自建代理：7节点4协议，自动测速选路，私人订阅分发",
   "description": "Evoxt 与 Skyline 两台东京 VPS 提供 WireGuard / Shadowsocks / AnyTLS / Hysteria2 共 7 个代理节点，经 HTTPS 私人订阅统一下发；客户端 Clash Verge（mihomo）按吞吐测速与延迟门槛自动选点，Gemini / ChatGPT / GitHub 三目标分流；nftables 配额硬断流，重启自动恢复。",
   "tags": ["WireGuard", "Hysteria2", "mihomo/Clash Verge", "私人订阅", "nftables配额"],
   "access": "private_personal_use",
-  "last_verified": "2026-12-29T11:34:00+08:00",
+  "last_verified": "2026-12-30T15:59:00+08:00",
   "docs": {
     "readme": "docs/README_项目交接文档.md",
     "manifest": "docs/project_manifest.json",
@@ -84,13 +84,13 @@
     }
   ],
   "nodes": [
-    { "name": "Skyline-Hysteria2", "server": "212.135.215.8", "protocol": "hysteria2", "port": 24487, "transport": "udp", "latency_ms_snapshot": "182-211", "health": "ok（2026-12-29 升级常驻 unit 256M + Restart=always）" },
-    { "name": "Skyline-Tokyo-SS-TCP", "server": "212.135.215.8", "protocol": "ss(chacha20-ietf-poly1305)", "port": 24486, "transport": "tcp", "latency_ms_snapshot": "173-302", "health": "ok（2026-12-29 升级常驻 unit 192M + Restart=always）" },
-    { "name": "Evoxt-Hysteria2", "server": "23.27.52.126", "protocol": "hysteria2", "port": 24485, "transport": "udp", "latency_ms_snapshot": "350-360", "health": "ok" },
-    { "name": "Evoxt-AnyTLS", "server": "23.27.52.126", "protocol": "anytls", "port": 24484, "transport": "tcp", "latency_ms_snapshot": "339-348", "health": "ok" },
-    { "name": "Evoxt-SS-TCP", "server": "23.27.52.126", "protocol": "ss-2022", "port": 24483, "transport": "tcp", "latency_ms_snapshot": "339-412", "health": "ok" },
-    { "name": "Skyline-Tokyo-WG", "server": "212.135.215.8", "protocol": "wireguard", "port": 51921, "transport": "udp", "latency_ms_snapshot": "timeout", "health": "degraded（服务端监听正常，自 2026-12-21 无新握手，疑网络侧 WG UDP 受阻）" },
-    { "name": "Evoxt-Tokyo-HTTPS", "server": "23.27.52.126", "protocol": "wireguard", "port": 51820, "transport": "udp", "latency_ms_snapshot": "timeout", "health": "degraded（节点名为历史遗留，实为 WG；自 2026-12-21 无新握手）" }
+    { "name": "Skyline-Hysteria2", "server": "212.135.215.8", "protocol": "hysteria2", "port": 24487, "transport": "udp", "udp_relay": true, "latency_ms_snapshot": "182-211", "health": "ok（常驻 unit 256M + Restart=always；12-30 STUN/DNS UDP 实测通过）" },
+    { "name": "Skyline-Tokyo-SS-TCP", "server": "212.135.215.8", "protocol": "ss(chacha20-ietf-poly1305)", "port": 24486, "transport": "tcp+udp", "udp_relay": true, "latency_ms_snapshot": "173-302", "health": "ok（12-30 开启 tcp_and_udp + nft UDP 24486；STUN/DNS UDP 实测通过）" },
+    { "name": "Evoxt-Hysteria2", "server": "23.27.52.126", "protocol": "hysteria2", "port": 24485, "transport": "udp", "udp_relay": true, "latency_ms_snapshot": "350-360", "health": "ok（12-30 STUN/DNS/QUIC UDP 实测通过）" },
+    { "name": "Evoxt-AnyTLS", "server": "23.27.52.126", "protocol": "anytls", "port": 24484, "transport": "tcp(UoT)", "udp_relay": true, "latency_ms_snapshot": "339-348", "health": "ok（12-30 开启 udp:true；STUN/DNS UDP 实测通过）" },
+    { "name": "Evoxt-SS-TCP", "server": "23.27.52.126", "protocol": "ss-2022", "port": 24483, "transport": "tcp+udp", "udp_relay": true, "latency_ms_snapshot": "339-412", "health": "ok（12-30 移除 tcp-only 限制 + nft UDP 24483；STUN/DNS UDP 实测通过）" },
+    { "name": "Skyline-Tokyo-WG", "server": "212.135.215.8", "protocol": "wireguard", "port": 51921, "transport": "udp", "udp_relay": true, "latency_ms_snapshot": "timeout", "health": "degraded（服务端监听正常，自 2026-12-21 无新握手，疑网络侧 WG UDP 受阻）" },
+    { "name": "Evoxt-Tokyo-HTTPS", "server": "23.27.52.126", "protocol": "wireguard", "port": 51820, "transport": "udp", "udp_relay": true, "latency_ms_snapshot": "timeout", "health": "degraded（节点名为历史遗留，实为 WG；自 2026-12-21 无新握手）" }
   ],
   "groups": {
     "Tokyo-Quality-Control": { "type": "select", "members": 11, "note": "7 节点 + Tokyo-Balanced + 3 个 auto 组；当前 → Tokyo-Quality-Auto" },

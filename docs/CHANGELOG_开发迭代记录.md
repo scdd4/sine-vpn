@@ -179,3 +179,12 @@
 - 将 `sine-vpn` 仓库自 `WorkBuddy/本地工作/sine-vpn/` 迁移至独立目录 `C:/Users/11952/Desktop/SineWebSite/VPN/`
 - 清理 `WorkBuddy/本地工作/` 下属于本项目的重复文件、旧版入口、旧测速快照及 45 个一次性历史诊断脚本，仅保留单份完整历史归档于 `.local/archive/`（已加入 `.gitignore`）
 - 增强 `tools/ssh_run.py` 与 `tools/pipe_get.py`：支持标准库自动读取仓库根目录 `.env` 与 `~` 路径展开；更新 `.gitignore`（排除 `.local/`、`*.zip`、`*.bak*`）及交接文档本地路径引用
+
+## iter-26 · v1.2.4 · 2026-12-30 15:59
+
+**全节点开启 UDP 转发（服务端入站 + nft 配额 + 权威订阅三端贯通）**
+- **Evoxt-SS-TCP（24483）**：备份并修改 `/etc/evoxt-ss/config.json` 移除 `"network": "tcp"` 限制，重启 `evoxt-ss-ab` 确认 TCP+UDP 双监听；新增实时 nftables UDP 24483 DNAT 与 `wgcap` 配额转发规则并同步更新 `/root/vpn-restore/{wgnat.nft,wgcap.nft.tpl}`（`nft -c -f` 通过，配额计数连续无清零）
+- **Evoxt-AnyTLS（24484）**：服务端 `evoxt-alt` 已原生支持 UDP-over-TCP，无需改防火墙
+- **Skyline-Tokyo-SS-TCP（24486）**：备份并修改 `/etc/sky-tunnel/ss.json` 新增 `"mode": "tcp_and_udp"`，重启 `skyss.service` 确认 TCP+UDP 双监听；新增实时 nftables UDP 24486 DNAT 并在 `skyssgate` 的 `drop` 之前插入配额转发规则，同步更新 `/root/vpn-restore/{skyssnat.nft,skylinecap.nft.tpl}`
+- **订阅与客户端同步**：备份 `device.pre-alludp-20261230-155712.yaml`，将权威源 `/etc/evoxt-sub/device.yaml` 全部 7 节点统一设为 `udp: true`（订阅校验 `HTTP 200 / 232,920 B`），同步本地 Clash Verge 档案并 payload 推送运行时
+- **端到端实测验证**：通过 `127.0.0.1:7900` SOCKS5 UDP ASSOCIATE 逐节点实测 5 个在线节点（`Evoxt-AnyTLS`、`Evoxt-SS-TCP`、`Evoxt-Hysteria2`、`Skyline-Tokyo-SS-TCP`、`Skyline-Hysteria2`），STUN（`stun.cloudflare.com:3478`）与 UDP DNS（`8.8.8.8:53`）全部 `OK` 并命中对应 VPS 出口 IP 与 nftables 配额规则
