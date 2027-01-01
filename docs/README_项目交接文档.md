@@ -12,7 +12,7 @@
 | --- | --- |
 | 项目名称 | **东京双 VPS 个人代理订阅**（内部亦称「东京双 VPS 私人 Clash 订阅」「Evoxt 日本 VPN」） |
 | 项目代号（短 ID） | **`tokyo-vpn`**（用于目录名/子路径建议与主页卡片 id） |
-| 当前版本 | **v1.2.7 / v2026.12.30**（迭代版本号 `iter-29` + 复核快照日期） |
+| 当前版本 | **v1.2.8 / v2027.01.01**（迭代版本号 `iter-30` + 复核快照日期） |
 | 开发状态 | **已可用（live）** —— 2026-12-14 上线，日常使用中；2026-12-29 完成 Skyline 常驻/防 OOM 加固与全线路复核 |
 | 一句话简介（≤40 字） | 东京双 VPS 自建代理：7 节点 4 协议，自动测速选路，私人订阅分发 |
 | 访问性质 | **仅限本人使用（需鉴权）** —— 订阅 URL Token 视同密码；SSH 密钥登录；状态页仅 WireGuard 隧道内可达。不公开派发、不转售 |
@@ -319,7 +319,8 @@ GET /proxies        → Tokyo-Quality-Control 成员 11 项、各组 now 非空
 | 2026-12-27 | 盘点与修复：修复 select 组漂移（服务端同步）+ 恢复 OOM 宕机的 Skyline-Hysteria2；生成交接文档 |
 | 2026-12-28 | 巡检与建仓：确认自动选点收敛至 Evoxt；建立公开脱敏仓库 `scdd4/sine-vpn` |
 | 2026-12-29 | 常驻化加固与仓库迁移：Skyline `skyhy`/`skyss` 升级常驻 unit；仓库迁移至 `Desktop/SineWebSite/VPN` 并去重 |
-| 2026-12-30 | **全节点 UDP + 订阅 DNS + 选点降频 + 分流优化**：① Evoxt SS/AnyTLS 与 Skyline SS 补齐 UDP 转发并实测通过；② 补齐国内 DNS 与 `fake-ip-filter` 修复 WeGame SSL 7813035；③ 三 `url-test` 组按方案 A 错峰降频（`900/960/1020s`、`tolerance: 400`）；④ 移除 `Evoxt-CN-IP` 的 `no-resolve`、补齐 15 条国内 AI/Steam CDN 域名、区分 `cn.bing.com` 直连与 `bing.com` 走代理并清理 `apple.cn`/`amazon.cn` 强制代理 |
+| 2026-12-30 | 全节点 UDP + 订阅 DNS + 选点降频 + 分流优化：全节点开启 UDP 转发、补齐国内 DNS 与 `fake-ip-filter`、三 `url-test` 组按方案 A 错峰降频、移除 `Evoxt-CN-IP` 的 `no-resolve` 并补齐 15 条国内域名与 Bing 区分 |
+| 2027-01-01 | **排除东南大学站点**：`rules` 首条置顶 `DOMAIN-SUFFIX,seu.edu.cn,DIRECT`，`fake-ip-filter` 与 `nameserver-policy` 纳入 `+.seu.edu.cn`（优先校园网 `system` DNS，避免 fake-ip 与校内子域解析失败）；复核订阅证书已自动续期至 `2027-01-07` |
 
 ## 附录 C：本次盘点操作记录（2026-12-27，均有备份可回滚）
 

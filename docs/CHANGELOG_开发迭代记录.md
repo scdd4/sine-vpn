@@ -212,3 +212,10 @@
 - 清理不必要强制中转规则 `DOMAIN,apple.cn` 与 `DOMAIN,amazon.cn`
 - `Evoxt-CN-Domain` 新增 15 条遗漏域名（3,729 → 3,744）：国内 AI（`deepseek.com` / `kimi.com` / `qianwen.com` / `volcengine.com` / `minimaxi.com` / `hailuoai.com` / `stepfun.com` / `zcode.z.ai`）、游戏及 Steam 国内下载 CDN（`steamchina.com` / `eccdnx.com` / `dl.steam.clngaa.com` / `xz.pphimalayanrt.com` / `kurogames.com`）、Windows 连通性检测（`msftconnecttest.com` / `msftncsi.com`）
 - 订阅下发校验 `HTTP 200 / 234,108 B` 通过；不改动本机 Clash 设置，由客户端刷新订阅拉取生效
+
+## iter-30 · v1.2.8 · 2027-01-01 18:47
+
+**排除东南大学（`seu.edu.cn`）相关网站，走最高优先级直连与校园网本地 DNS**
+- 排查发现 `*.seu.edu.cn` 虽在 `Evoxt-CN-Domain`（`+.cn`）下，但因未进 `fake-ip-filter` 仍被分配 `198.18.x.x` fake-ip，且校内部分子域（`w.seu.edu.cn`、`newids.seu.edu.cn`、`gs.seu.edu.cn` 等）在公共 DNS 无法解析需走校园网本地 DNS
+- 备份 `/etc/evoxt-sub/device.pre-seu-20270101-184700.yaml`，在服务端权威源 `/etc/evoxt-sub/device.yaml` 完成三处配置：① 规则首条（最高优先级）插入 `DOMAIN-SUFFIX,seu.edu.cn,DIRECT`（总规则 32 条）；② `dns.fake-ip-filter` 加入 `+.seu.edu.cn`；③ `dns.nameserver-policy` 加入 `+.seu.edu.cn: [system, 223.5.5.5]`（校内优先校园 DNS，校外自动回退 `223.5.5.5`）
+- 订阅下发校验 `HTTP 200 / 234,227 B` 通过；顺带复核订阅 TLS 证书已自动续期至 `2027-01-07 07:13 GMT`；未改动本机 Clash 设置
